@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: smartbin-mongo
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    ports:
+      - "27018:27017"   # Host:Container
+    networks:
+      - smartbin-network
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build: ./backend
+    container_name: smartbin-backend
+    ports:
+      - "5000:5000"
+    environment:
+      MONGO_URL: mongodb://root:example@mongo:27017   # Connects via Docker network
+    depends_on:
+      - mongo
+    networks:
+      - smartbin-network
+
+  frontend:
+    build: ./
+    container_name: smartbin-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - smartbin-network
+
+networks:
+  smartbin-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
